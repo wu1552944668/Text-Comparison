@@ -1,6 +1,6 @@
 # 全书对齐运行手册
 
-> **最高优先级红线**：严禁调用任何子代理或委派工具（`invoke_subagent`、`define_subagent`、`run_workflow`、`swarm`、任何 `research`/`self` 子代理）。无论是查电子书、读 `current_job.json`、写计划/映射、语义复核、补译还是执行脚本，全部由当前主窗口直接同步顺序完成，不得以“节省上下文”或“文件太长”为由委派子代理。
+> **最高优先级红线**：严禁调用任何子代理或委派工具（`invoke_subagent`、`define_subagent`、`run_workflow`、`swarm`、任何 `research`/`self` 子代理）。无论是查电子书、读 `current_job.json`、写计划/映射、语义复核、补译还是执行脚本，全部由当前主窗口直接同步顺序完成，不得以“节省上下文”或“文件太长”为由委派子代理。调用命令时一律直接运行 `.ps1`（禁止 `.bat` 防 `pause` 挂起），`WaitMsBeforeAsync` 设为 `10000` 且长耗时命令必须设置 `NotificationTimeoutSeconds: 60`，超时立即用 `manage_task(status)` 查日志并在确认卡死时 `kill` 重试。
 
 目标：按启动提示定位或初始化本书，从 `book.json` 读取路径和内容范围，生成完整、可校验的日中段落 ID 映射，交付 `<book-id>_aligned.txt`；TSV、中文单语文件和报告写入 `tmp\export`。
 

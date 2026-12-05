@@ -4,6 +4,10 @@
 
 - **严禁调用任何子代理、后台代理或工作流委派工具**：包括但不限于 `invoke_subagent`、`define_subagent`、`run_workflow`、`swarm`、任何 `research` / `self` 子代理、第二个窗口或调用其他模型。
 - **任何步骤均不得委派给子代理**：哪怕只是“查 `input\` 电子书”“读 150 段的 `current_job.json`”“写 `current_result_plan.jsonl`”“做整窗复核”“补译缺段”“看图识读”或“跑单条 PowerShell 脚本”，都**必须由当前主窗口直接调用本地文件读写和命令工具同步顺序完成**。
+- **防后台命令卡死（必须遵守）**：
+  - 执行代理一律直接通过 `pwsh.exe -File '<script.ps1>'` 调用 `.ps1` 脚本，**严禁调用 `.bat`**（防止触发交互 `pause` 永久挂起）。
+  - 所有 `run_command` 均应将 `WaitMsBeforeAsync` 设为 `10000`（尽量同步完成）；任何可能超过 10 秒的命令（如 `prepare_new_book.ps1`、`convert_ebook_to_txt.ps1`、回归测试）**必须设置 `NotificationTimeoutSeconds: 60`**。
+  - 若收到仍在运行通知，立即用 `manage_task(status)` 查看日志；确认卡死、等待输入或连续两轮无进展时，立即 `manage_task(kill)` 终止并排查重试，绝不无限死等。
 - 后台子代理在强串行有状态流水线中极易超时卡死、丢失上下文且无并行收益；需要并行时，只允许用户为**不同书籍**各开独立主窗口。
 
 ## PowerShell 运行时兼容性

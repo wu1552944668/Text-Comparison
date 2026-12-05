@@ -2,7 +2,7 @@
 
 本清单用于日常执行，不替代 `AGENTS.md` 和 `RUNBOOK.md`。发生冲突时以前两者为准。
 
-> **最高优先级红线**：严禁调用任何子代理或委派工具（`invoke_subagent`、`define_subagent`、`run_workflow`、`swarm`、任何 `research`/`self` 子代理）。哪怕只是查电子书、读 `current_job.json`、写映射或做复核，都必须在当前主窗口直接同步顺序完成。
+> **最高优先级红线**：严禁调用任何子代理或委派工具（`invoke_subagent`、`define_subagent`、`run_workflow`、`swarm`、任何 `research`/`self` 子代理）。哪怕只是查电子书、读 `current_job.json`、写映射或做复核，都必须在当前主窗口直接同步顺序完成。跑命令一律直接调 `.ps1`（禁 `.bat`），`WaitMsBeforeAsync=10000` 且长命令必设 `NotificationTimeoutSeconds=60`，超时立即查日志并在卡死时 `manage_task(kill)` 重试。
 
 ## 启动
 
