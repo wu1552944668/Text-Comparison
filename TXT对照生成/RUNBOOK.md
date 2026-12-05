@@ -296,7 +296,8 @@ $boundarySha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $boundaryDraft).H
 
 遇到以下场景时，完整读取 `TXT对照生成\docs\SOURCE_PATCH_AND_OMISSION.md` 并按其中的 dry-run / `-Apply` 命令执行：
 
-- 冻结中文来源缺少 1～10 段（单段、连续多段、授权多缺口同事务、单段内切分）或 11～300 段大段双语 JSONL 补译（`new_cn_translation_draft.ps1` / `apply_cn_source_patch.ps1`）
+- 冻结中文来源缺少 1～3 段小缺口（AI 拟 3 候选自主择优并通过 `-AutoSmallGap` 受控补订，全书累计 15 段熔断）、4～10 段人工确认补译、多缺口同事务、段内切分或 11～300 段大段双语 JSONL 补译（`new_cn_translation_draft.ps1` / `apply_cn_source_patch.ps1`）
+- 单侧独有的特典/店铺 SS/宣传试读等非正文内容可由 AI 自主标 `drop_non_body` 并在最终报告汇总（正编章节不适用）
 - 原中文 EPUB 已有内容但旧转换器遗漏的受控来源恢复（`recover_cn_source_revision.ps1`）
 - 原中文 EPUB 连续段落顺序错误的受控重排（`reorder_cn_source_revision.ps1`）
 - 用户明确决定放弃缺失正文时的正文省略授权（`approve_body_omission.ps1` + `omit_user_approved`）

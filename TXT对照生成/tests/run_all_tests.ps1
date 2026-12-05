@@ -39,7 +39,8 @@ $results.Add([pscustomobject]@{
 # 2. Run test suites
 $suites = @(
     @{ Name = 'helper_tests'; Path = (Join-Path $testsDir 'run_helper_tests.ps1') },
-    @{ Name = 'cn_source_reorder_tests'; Path = (Join-Path $testsDir 'run_cn_source_reorder_tests.ps1') }
+    @{ Name = 'cn_source_reorder_tests'; Path = (Join-Path $testsDir 'run_cn_source_reorder_tests.ps1') },
+    @{ Name = 'auto_small_gap_tests'; Path = (Join-Path $testsDir 'run_auto_small_gap_tests.ps1') }
 )
 if (-not $SkipPipeline) {
     $suites += @{ Name = 'pipeline_tests'; Path = (Join-Path $testsDir 'run_pipeline_tests.ps1') }

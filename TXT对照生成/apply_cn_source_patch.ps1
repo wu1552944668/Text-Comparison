@@ -53,6 +53,11 @@ param(
     [Parameter(Mandatory = $true, ParameterSetName = 'TextCorrection')]
     [ValidateNotNullOrEmpty()][string]$ApprovalReference,
     [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Reason,
+    [Parameter(ParameterSetName = 'Single')]
+    [Parameter(ParameterSetName = 'Multiple')]
+    [Parameter(ParameterSetName = 'InternalSingle')]
+    [Parameter(ParameterSetName = 'InternalMultiple')]
+    [switch]$AutoSmallGap,
     [switch]$Apply
 )
 
@@ -104,12 +109,6 @@ function Assert-SameBlock {
             throw "$Label differs at property $property."
         }
     }
-}
-
-function Get-StringSha256 {
-    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text)
-    $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
-    return ([BitConverter]::ToString(([Security.Cryptography.SHA256]::Create()).ComputeHash($bytes)) -replace '-', '').ToLowerInvariant()
 }
 
 function Remove-PropertyIfPresent {
@@ -740,6 +739,40 @@ foreach ($patchJpId in $patchJpIds) {
     }
     $patchJpIndices.Add([int]$blocks.ById[$patchJpId].Index) | Out-Null
 }
+$patchOrigin = if ($AutoSmallGap) { 'ai_auto_small_gap' } else { 'user_confirmed' }
+if ($AutoSmallGap) {
+    if ($patchCount -lt 1 -or $patchCount -gt 3) {
+        throw "AutoSmallGap supports at most 3 consecutive JP paragraphs (requested $patchCount); stop and request user confirmation for larger gaps."
+    }
+    $autoJpChars = 0
+    foreach ($patchJpId in $patchJpIds) { $autoJpChars += ([string]$blocks.ById[$patchJpId].Content).Length }
+    if ($autoJpChars -gt 300) {
+        throw "AutoSmallGap exceeds the 300-character JP limit (actual $autoJpChars chars); stop and request user confirmation."
+    }
+    $autoCnChars = 0
+    foreach ($t in $translationTexts) { $autoCnChars += ([string]$t).Length }
+    if ($autoCnChars -gt 450) {
+        throw "AutoSmallGap exceeds the 450-character CN translation limit (actual $autoCnChars chars); stop and request user confirmation."
+    }
+    if ($ApprovalReference.Trim().Length -lt 12) {
+        throw 'AutoSmallGap requires ApprovalReference (>= 12 chars) summarizing the 3-candidate comparison and selection rationale.'
+    }
+    $activityLogPath = Join-Path $resolvedAlignment 'activity.jsonl'
+    $priorAutoJpCount = 0
+    if (Test-Path -LiteralPath $activityLogPath -PathType Leaf) {
+        foreach ($ev in @(Get-JsonlRecords -Path $activityLogPath)) {
+            if ([string]$ev.event -eq 'cn_source_patched' -and
+                [string]$ev.run_id -eq [string]$state.run_id -and
+                ($ev.PSObject.Properties.Name -contains 'patch_origin') -and
+                [string]$ev.patch_origin -eq 'ai_auto_small_gap') {
+                $priorAutoJpCount += [int]$ev.for_jp_count
+            }
+        }
+    }
+    if (($priorAutoJpCount + $patchCount) -gt 15) {
+        throw "AutoSmallGap cumulative book limit (15 JP paragraphs) would be exceeded (existing=$priorAutoJpCount, requested=$patchCount). Stop and request user confirmation."
+    }
+}
 if ($isBulkDraft) {
     for ($i = 0; $i -lt $draftRecords.Count; $i++) {
         $record = $draftRecords[$i]
@@ -1143,6 +1176,7 @@ try {
     $revisionRecord = [ordered]@{
         applied_at = (Get-Date).ToString('o')
         action = 'cn_source_patch'
+        patch_origin = $patchOrigin
         patch_mode = $(if ($isTextCorrection) { 'user_approved_cn_text_correction' } elseif ($isMultiGap) { 'multi_gap_transaction' } elseif ($isInternalBulk) { 'internal_bulk_translation_draft' } elseif ($isBulkDraft) { 'bulk_translation_draft' } elseif ($isInternalSplit) { 'internal_paragraph_split' } else { 'direct_translation' })
         for_jp_id = $patchJpIds[0]
         for_jp_end_id = $patchJpIds[-1]
@@ -1279,6 +1313,7 @@ try {
         for_jp_id = $patchJpIds[0]
         for_jp_end_id = $patchJpIds[-1]
         for_jp_count = $patchCount
+        patch_origin = $patchOrigin
         patch_mode = $revisionRecord.patch_mode
         affected_cn_index = $targetCnIndex
         inserted_cn_index = $insertedCnIndex
