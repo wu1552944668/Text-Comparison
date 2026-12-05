@@ -132,6 +132,7 @@ Write-JsonAtomic -Path $manifestPath -Value $manifest
 $prompt = @"
 开始处理书籍：$BookId
 完整读取 AGENTS.md 和 TXT对照生成\RUNBOOK.md；执行时使用 TXT对照生成\QUICK_CHECKLIST.md。
+严禁调用任何子代理或委派工具（invoke_subagent / define_subagent / run_workflow / swarm / research / self），全部步骤由当前主窗口直接同步顺序完成。
 "@
 $promptPath = Join-Path $tmpDir 'START_PROMPT.txt'
 Write-Utf8NoBom -Path $promptPath -Text ($prompt.Trim() + "`r`n")
