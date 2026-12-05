@@ -45,6 +45,47 @@ function Get-FileSha256 {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Get-StringSha256 {
+    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
+        return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant()
+    } finally { $sha.Dispose() }
+}
+
+function Get-FileSnapshot {
+    param([Parameter(Mandatory = $true)][string[]]$Paths)
+    $snapshot = @{}
+    foreach ($path in @($Paths | Select-Object -Unique)) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required file is missing: $path" }
+        $snapshot[[IO.Path]::GetFullPath($path)] = Get-FileSha256 -Path $path
+    }
+    return $snapshot
+}
+
+function Assert-FileSnapshot {
+    param(
+        [Parameter(Mandatory = $true)][hashtable]$Snapshot,
+        [string]$Context = 'preparation'
+    )
+    foreach ($path in $Snapshot.Keys) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
+            (Get-FileSha256 -Path $path) -ne [string]$Snapshot[$path]) {
+            throw "A formal file changed during ${Context}: $path"
+        }
+    }
+}
+
+function Get-MappingRecords {
+    param([Parameter(Mandatory = $true)][string]$BatchesDir)
+    $records = New-Object System.Collections.Generic.List[object]
+    foreach ($file in @(Get-ChildItem -LiteralPath $BatchesDir -File -Filter '*.mapping.jsonl' -ErrorAction SilentlyContinue)) {
+        foreach ($record in @(Get-JsonlRecords -Path $file.FullName)) { $records.Add($record) | Out-Null }
+    }
+    return @($records | ForEach-Object { $_ })
+}
+
 function Get-AlignmentExportLayout {
     param(
         [Parameter(Mandatory = $true)][string]$AlignmentDir,

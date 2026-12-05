@@ -15,34 +15,6 @@ $scriptDir = Split-Path -Parent (Split-Path -Parent $maintenanceDir)
 $projectRoot = Split-Path -Parent $scriptDir
 . (Join-Path $scriptDir 'alignment_common.ps1')
 
-function Get-StringSha256 {
-    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text)
-    $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
-    $sha = [Security.Cryptography.SHA256]::Create()
-    try { return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant() }
-    finally { $sha.Dispose() }
-}
-
-function Get-FileSnapshot {
-    param([Parameter(Mandatory = $true)][string[]]$Paths)
-    $snapshot = @{}
-    foreach ($path in $Paths) {
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required file is missing: $path" }
-        $snapshot[[IO.Path]::GetFullPath($path)] = Get-FileSha256 -Path $path
-    }
-    return $snapshot
-}
-
-function Assert-FileSnapshot {
-    param([Parameter(Mandatory = $true)][hashtable]$Snapshot)
-    foreach ($path in $Snapshot.Keys) {
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
-            (Get-FileSha256 -Path $path) -ne [string]$Snapshot[$path]) {
-            throw "File changed during inline replacement preparation: $path"
-        }
-    }
-}
-
 function Get-SingleInsertion {
     param(
         [Parameter(Mandatory = $true)][string]$OldText,

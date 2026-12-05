@@ -16,14 +16,6 @@ $scriptDir = Split-Path -Parent (Split-Path -Parent $maintenanceDir)
 $projectRoot = Split-Path -Parent $scriptDir
 . (Join-Path $scriptDir 'alignment_common.ps1')
 
-function Get-StringSha256 {
-    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text)
-    $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
-    $sha = [Security.Cryptography.SHA256]::Create()
-    try { return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant() }
-    finally { $sha.Dispose() }
-}
-
 function Normalize-ArchiveEntryPath {
     param([Parameter(Mandatory = $true)][string]$Path)
     $normalized = $Path.Trim().Replace('\', '/')

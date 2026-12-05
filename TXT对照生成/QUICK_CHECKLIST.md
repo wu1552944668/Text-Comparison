@@ -32,8 +32,8 @@
 | 下一作业边界暴露上一作业错位 | 立即从最早受影响 job 运行 `reopen_alignment_from_job.ps1 -Apply` |
 | 映射跨 JP 作业边界 | 回退后用 `-MaxJpParagraphs <1～150>` 缩短前一替代窗口到映射之前，再由下一默认窗口完整处理；不得突破 150 段 |
 | 工具链哈希不一致 | 保留现场；共享程序完整自测并获用户批准后才运行迁移工具 |
-| 冻结中文来源连续缺正文 | 停止提交，按手册 3.2 走用户确认和受控补订/省略流程 |
-| 日文图片承载正文但 TXT 缺失 | 按手册 3.1 做两遍视觉核对和受控来源恢复 |
+| 冻结中文来源连续缺正文 | 停止提交，按 `docs\SOURCE_PATCH_AND_OMISSION.md` 走用户确认和受控补订/省略流程 |
+| 日文图片承载正文但 TXT 缺失 | 按 `docs\IMAGE_RECOVERY.md` 做两遍视觉核对和受控来源恢复 |
 | 已完成项目需要图片正文维护 | 只用 `maintenance\completed-jp-image-recovery` 的完成态入口 |
 | 已完成项目只需交付命名/布局升级 | 用户批准后使用 `maintenance\completed-export-upgrade\upgrade_completed_export.ps1`，先 dry-run 再 Apply，保留批次和完成状态 |
 

@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$AlignmentDir,
     [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$EpubPath,
@@ -13,15 +13,6 @@ $ErrorActionPreference = 'Stop'
 $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 . (Join-Path $scriptDir 'alignment_common.ps1')
 
-function Get-StringSha256 {
-    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text)
-    $sha = [Security.Cryptography.SHA256]::Create()
-    try {
-        $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
-        return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant()
-    } finally { $sha.Dispose() }
-}
-
 function Normalize-EntryPath {
     param([Parameter(Mandatory = $true)][string]$Path)
     $normalized = $Path.Trim().Replace('\', '/')
@@ -30,15 +21,6 @@ function Normalize-EntryPath {
         throw "Invalid EPUB image entry path: $Path"
     }
     return $normalized
-}
-
-function Get-MappingRecords {
-    param([Parameter(Mandatory = $true)][string]$BatchesDir)
-    $records = New-Object System.Collections.Generic.List[object]
-    foreach ($file in @(Get-ChildItem -LiteralPath $BatchesDir -File -Filter '*.mapping.jsonl' -ErrorAction SilentlyContinue)) {
-        foreach ($record in @(Get-JsonlRecords -Path $file.FullName)) { $records.Add($record) | Out-Null }
-    }
-    return @($records | ForEach-Object { $_ })
 }
 
 function Resolve-BookFile {

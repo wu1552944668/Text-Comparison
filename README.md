@@ -91,18 +91,27 @@
 .\convert_ebook_to_txt.ps1 -InputPath '.\input' -OutputDir '.\output' -NoMerge
 ```
 
-## 3. 依赖
+## 3. 依赖与首次环境配置
 
-- 项目内便携版 PowerShell 7.4.18 LTS
-- Calibre 的 `ebook-convert`
+- PowerShell 7.4+（推荐使用 PowerShell 7.4 LTS；支持项目内便携版 `tools\powershell-7.4.18-win-x64\pwsh.exe` 或系统 `PATH` 中的 `pwsh`）
+- Calibre 的 `ebook-convert`（转换 `.epub` / `.azw3` 时需要）
 
-两个 `.bat` 入口都使用项目 `tools` 中的 PowerShell，并检查版本恰好为 7.4.18。也可从项目根目录直接运行：
+两个 `.bat` 入口会**优先**使用项目 `tools\powershell-7.4.18-win-x64\pwsh.exe`（并校验版本为 `7.4.18`）；如果克隆仓库后尚未放置便携版，会自动回退到系统 `PATH` 中的 `pwsh`（要求 `>= 7.4.0`）。
+
+克隆仓库后的首次配置方式（二选一）：
+
+1. 直接安装系统级 PowerShell 7.4+（如 `winget install Microsoft.PowerShell`），并安装 Calibre。
+2. 或从 PowerShell 官方 Release 下载 `PowerShell-7.4.18-win-x64.zip`，核对官方 SHA256 后解压至 `tools\powershell-7.4.18-win-x64\`，然后可从项目根目录直接调用：
 
 ```powershell
 & '.\tools\powershell-7.4.18-win-x64\pwsh.exe' -NoLogo -NoProfile -ExecutionPolicy Bypass -File '.\prepare_new_book.ps1' -BookId 'book-id'
 ```
 
-直接使用现有运行时不需要压缩包。安装或替换运行时时，必须按确切压缩包文件名核对官方 SHA256 清单，具体规则见 `AGENTS.md`。长期复用的运行时保存在根目录 `tools`。
+运行全套回归自测：
+
+```powershell
+pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File '.\TXT对照生成\tests\run_all_tests.ps1'
+```
 
 如 Calibre 未加入 PATH，脚本会自动尝试：
 
