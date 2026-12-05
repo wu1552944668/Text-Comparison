@@ -46,7 +46,7 @@ if (Test-Path -LiteralPath $bookInputDir -PathType Container) {
 }
 ```
 
-准备脚本会在输入目录恰好有两份 EPUB/AZW3 时使用这两份文件；多书共享输入池时，匹配 `<book-id>_jp/_ja` 和 `<book-id>_cn/_zh`。确认来源后，脚本先把两份原电子书按原文件名复制到 `output\<book-id>` 根目录并校验哈希，再开始转换；不得移动共享来源。如果脚本报告无法唯一配对，列出候选文件并请用户给出 JP/CN 路径；不得按文件名排序或排列顺序猜测。用户明确后使用：
+准备脚本会在输入目录恰好有两份 EPUB/AZW3 时使用这两份文件；多书共享输入池时，匹配 `<book-id>_jp/_ja` 和 `<book-id>_cn/_zh`。确认来源后，脚本先把两份原电子书按原文件名复制到 `output\<book-id>` 根目录并校验哈希，再开始转换；不得移动共享来源。如果脚本仅凭文件名规则无法自动配对，**不要立刻停下来问用户**：先运行 `.\tools\diagnostics\inspect_ebook_metadata.ps1 -Path '.\input' -Filter '<卷号或关键词正则>'`（注意兼顾全角/半角数字）只读检查候选文件的书名、语言元数据与开头正文。只要能唯一确认 1 份 JP 和 1 份 CN 对应本书同一卷，直接传入 `-JpEbook` / `-CnEbook` 初始化并继续全书对齐；仅在核查内容后仍存在歧义或缺侧时，才列出候选文件请用户确认。验证唯一匹配后使用：
 
 ```powershell
 .\prepare_new_book.ps1 -BookId $bookId -JpEbook '<日文绝对路径>' -CnEbook '<中文绝对路径>'

@@ -53,7 +53,7 @@ Set-Location '.\TXT对照生成'
 .\new_alignment_book.ps1 -BookId '<简短唯一书名>' -JpTxt '<日文TXT绝对路径>' -CnTxt '<中文TXT绝对路径>'
 ```
 
-使用共享 EPUB/AZW3 来源池时，可运行根目录 `prepare_new_book.ps1 -BookId '<book-id>' -JpEbook '.\input\<日文文件>' -CnEbook '.\input\<中文文件>'`。它确认两份来源后，先按原文件名复制到 `output\<book-id>` 根目录并校验 SHA256，再开始转换；不会移动或改写共享来源。同名目标已存在且哈希相同则复用，哈希不同则停止，禁止覆盖。转换 TXT 和 Calibre 缓存分别放入 `output\<book-id>\tmp\source` 与 `output\<book-id>\tmp\calibre-config`，最终成品也放在 `output\<book-id>`。省略文件参数时，脚本依次尝试：读取仅含一对 EPUB/AZW3 的 `-InputDir`；或从多文件目录中匹配 `<book-id>_jp/_ja` 与 `<book-id>_cn/_zh`。无法唯一配对时必须停止并请用户指定文件，不得按排列顺序猜测语言。
+使用共享 EPUB/AZW3 来源池时，可运行根目录 `prepare_new_book.ps1 -BookId '<book-id>' -JpEbook '.\input\<日文文件>' -CnEbook '.\input\<中文文件>'`。它确认两份来源后，先按原文件名复制到 `output\<book-id>` 根目录并校验 SHA256，再开始转换；不会移动或改写共享来源。同名目标已存在且哈希相同则复用，哈希不同则停止，禁止覆盖。转换 TXT 和 Calibre 缓存分别放入 `output\<book-id>\tmp\source` 与 `output\<book-id>\tmp\calibre-config`，最终成品也放在 `output\<book-id>`。省略文件参数时，脚本依次尝试：读取仅含一对 EPUB/AZW3 的 `-InputDir`；或从多文件目录中匹配 `<book-id>_jp/_ja` 与 `<book-id>_cn/_zh`。若脚本按文件名规则未能自动配对，执行代理应先通过 `tools\diagnostics\inspect_ebook_metadata.ps1 -Path '.\input'`（可按卷号半角/全角数字过滤）只读核查候选文件的**文件名、OPF 书名/语言元数据及开头少量正文**；若能唯一确定 1 份 JP 与 1 份 CN 对应同一本书的同一卷，直接使用 `-JpEbook` / `-CnEbook` 完成初始化并继续，无需询问用户。只有核查后仍存在歧义（如多份同卷译本、卷号不明或缺少一侧）时，才停止并请用户指定文件，不得仅凭排列顺序盲猜。
 
 标题恢复发生在新转换阶段，包括导航片段指向的纯图片章节标题；不会 OCR 普通插图，也不会自动改写已经初始化书籍的冻结 TXT、`blocks.tsv` 或对齐状态。显式标题恢复清单只在共享转换器完整自测通过、原 EPUB 哈希与清单一致、正文 entry 和图片 entry 均唯一可验证时使用；清单路径、SHA256、原 EPUB SHA256 和重转结果必须写入恢复依据。旧书因历史转换遗漏标题而阻断时，必须保留现场；共享转换器修复并完整自测通过后，再针对该书执行受控来源恢复，不得直接重新初始化或覆盖冻结文件。仅当原来源已有该标题、旧转换器遗漏时才允许恢复；不得借此补译、猜测或改写正文。普通插图不做全书 OCR；只有确认原日文 EPUB 的少量图片本身承载小说正文，并且冻结中文来源存在该图片正文的对应译文时，才按下文“日文图片正文恢复”由当前窗口直接看图识读并受控写回。没有对应中文译文时不得进入本流程，也不得把中文译文反向生成的日文当作原文。
 
@@ -65,7 +65,7 @@ Set-Location '.\TXT对照生成'
 开始处理书籍：<book-id>
 ```
 
-执行代理先读取本文件和 `TXT对照生成\RUNBOOK.md`，再检查 `output\<book-id>\tmp\book.json`。若清单不存在，必须在项目根目录运行 `prepare_new_book.ps1 -BookId '<book-id>'` 自动初始化；若自动配对失败，只报告候选文件并请用户明确 JP/CN，不得自行猜测。初始化成功后读取新生成的 `book.json`，在同一窗口持续处理到导出完成。`output\<book-id>\tmp\START_PROMPT.txt` 只是备用提示。
+执行代理先读取本文件和 `TXT对照生成\RUNBOOK.md`，再检查 `output\<book-id>\tmp\book.json`。若清单不存在，必须在项目根目录运行 `prepare_new_book.ps1 -BookId '<book-id>'` 自动初始化；若脚本自动配对失败，先用 `tools\diagnostics\inspect_ebook_metadata.ps1` 只读核查候选文件的文件名、元数据与开头内容，能唯一验证 JP/CN 对应同一卷的就直接带 `-JpEbook` / `-CnEbook` 初始化并继续，无需打断询问用户；仅在核查后仍无法唯一确定时才报告候选文件并请用户明确 JP/CN。初始化成功后读取新生成的 `book.json`，在同一窗口持续处理到导出完成。`output\<book-id>\tmp\START_PROMPT.txt` 只是备用提示。
 
 ## 多书并行
 

@@ -7,7 +7,7 @@
 ## 启动
 
 1. 完整读取 `AGENTS.md`、`RUNBOOK.md` 和本清单。
-2. 从当前工作区根定位 `output\<book-id>\tmp\book.json`；不存在时运行根目录 `prepare_new_book.ps1`，无法唯一配对就停止请用户指定 JP/CN。
+2. 从当前工作区根定位 `output\<book-id>\tmp\book.json`；不存在时运行根目录 `prepare_new_book.ps1`。若按文件名未自动配对，先用 `tools\diagnostics\inspect_ebook_metadata.ps1` 只读核查候选文件名、元数据与开头正文，能唯一确认 JP/CN 同一卷就直接传 `-JpEbook`/`-CnEbook` 初始化，不要多余询问用户；仍有歧义才停止请用户指定。
 3. 完整读取 `book.json` 和 `tmp\alignment\state.json`。路径失效时先运行 `rebase_alignment_paths.ps1` dry-run；不要手工改 JSON。
 4. 只使用清单中的 `blocks_path`、`alignment_dir` 和 `final_output_dir`。已有 alignment 永不重新初始化。
 
