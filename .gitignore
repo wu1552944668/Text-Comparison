@@ -1,0 +1,21 @@
+# Local source ebooks, book outputs, backups, and temporary/self-test artifacts
+/input/
+/output/
+/backup/
+/_tmp/
+/TXT对照生成/_tmp/
+/TXT对照生成/books/
+/TXT对照生成/output/
+
+# Portable runtimes, installers, and large local binary/model files
+/tools/powershell-7.4.18-win-x64/
+/tools/*.exe
+/tools/*.zip
+/*.traineddata
+*.epub
+*.azw3
+
+# OS / editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini

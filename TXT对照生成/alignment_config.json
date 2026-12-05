@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "jp_core_paragraphs": 50,
+  "jp_core_characters": 14000,
+  "cn_candidate_paragraphs": 75,
+  "cn_candidate_characters": 18000,
+  "anchor_mappings": 4,
+  "max_batch_jobs": 6,
+  "max_batch_jp_paragraphs": 300,
+  "max_batch_input_characters": 90000,
+  "absolute_batch_input_characters": 120000,
+  "minimum_keep_confidence": 0.9
+}
