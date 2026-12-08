@@ -115,7 +115,7 @@ $lastEvent = @(Get-JsonlRecords -Path (Join-Path $alignmentDir 'activity.jsonl')
 Assert-True -Condition ([string]$lastEvent.patch_origin -eq 'ai_auto_small_gap') `
     -Message 'Activity event must record patch_origin=ai_auto_small_gap.'
 
-# Test 5: Cumulative 15-paragraph book circuit breaker (apply 4 more batches of 3 => total 15, then 16th must fail)
+# Test 5: Scattered small gaps beyond 15 cumulative paragraphs must continue without a cumulative book cap
 $nextCnId = "${bookId}_cn-0005"
 for ($batch = 0; $batch -lt 4; $batch++) {
     $startJp = 5 + ($batch * 3)
@@ -135,15 +135,17 @@ for ($batch = 0; $batch -lt 4; $batch++) {
     $nextCnId = "{0}_cn-{1:D4}" -f $bookId, $nextCnNum
 }
 
-Assert-Throws -ExpectedPattern 'cumulative book limit \(15 JP paragraphs\)' -Message 'AutoSmallGap must trigger circuit breaker beyond 15 cumulative JP paragraphs.' -Action {
-    & $patchScript -AlignmentDir $alignmentDir `
-        -ForJpId "${bookId}_jp-0017" `
-        -BeforeCnId $nextCnId `
-        -Translation '第16段自动补译。' `
-        -ApprovalReference 'AI 3-candidate selection: 选定版最贴合上下文、人物口吻且明快无歧义' `
-        -Reason '测试超过15段熔断' `
-        -AutoSmallGap
-}
+$before16State = Read-JsonFile -Path (Join-Path $alignmentDir 'state.json')
+& $patchScript -AlignmentDir $alignmentDir `
+    -ForJpId "${bookId}_jp-0017" `
+    -BeforeCnId $nextCnId `
+    -Translation '第16段自动补译。' `
+    -ApprovalReference 'AI 3-candidate selection: 选定版最贴合上下文、人物口吻且明快无歧义' `
+    -Reason '测试超过15段仍允许零星小缺口自动补订' `
+    -AutoSmallGap -Apply | Out-Null
+$after16State = Read-JsonFile -Path (Join-Path $alignmentDir 'state.json')
+Assert-True -Condition ([int]$after16State.cn_end_index -eq ([int]$before16State.cn_end_index + 1)) `
+    -Message 'AutoSmallGap must allow scattered 1-3 paragraph small gaps beyond 15 cumulative JP paragraphs.'
 
 Write-Host ""
 Write-Host "All AutoSmallGap self-tests passed."

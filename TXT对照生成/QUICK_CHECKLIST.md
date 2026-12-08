@@ -34,8 +34,9 @@
 | 下一作业边界暴露上一作业错位 | 立即从最早受影响 job 运行 `reopen_alignment_from_job.ps1 -Apply` |
 | 映射跨 JP 作业边界 | 回退后用 `-MaxJpParagraphs <1～150>` 缩短前一替代窗口到映射之前，再由下一默认窗口完整处理；不得突破 150 段 |
 | 工具链哈希不一致 | 保留现场；共享程序完整自测并获用户批准后才运行迁移工具 |
-| 冻结中文来源缺少 1～3 段小缺口 | 确认非转换遗漏、边界唯一且未触发 15 段熔断：拟 3 候选按上下文/人物性格/明快无歧义自主择优，走 `apply_cn_source_patch.ps1 -AutoSmallGap`（先 dry-run 再 Apply） |
-| 冻结中文来源缺 ≥ 4 段或触发熔断 | 停止提交，按 `docs\SOURCE_PATCH_AND_OMISSION.md` 走人工确认和受控补订/省略流程 |
+| 疑似转换遗漏 | **必须先在 `tmp\working\blocks.tsv` 全文精确检索关键词**；若 `blocks.tsv` 中实际存在则严禁写 `BLOCKED.md`，必须回查本窗段落对应关系 |
+| 冻结中文来源缺少 1～3 段零星小缺口 | 确认非转换遗漏、单次连续 1～3 段（≤ 300 字）且边界唯一（不设全书累计上限）：拟 3 候选按上下文/人物性格/明快无歧义自主择优，走 `apply_cn_source_patch.ps1 -AutoSmallGap`（先 dry-run 再 Apply）一路续跑至导出 |
+| 冻结中文来源连续缺 ≥ 4 段（或单次超 300 字） | 仅连续大段缺译需停止提交，按 `docs\SOURCE_PATCH_AND_OMISSION.md` 走人工确认和受控补订/省略流程 |
 | 单侧特典 / 店铺 SS / 宣传页缺失 | 确认具备明确非正文特征（非正编章节）时，AI 自主标 `drop_non_body` 并在最终报告汇总 |
 | 日文图片承载正文但 TXT 缺失 | 按 `docs\IMAGE_RECOVERY.md` 做两遍视觉核对和受控来源恢复 |
 | 已完成项目需要图片正文维护 | 只用 `maintenance\completed-jp-image-recovery` 的完成态入口 |

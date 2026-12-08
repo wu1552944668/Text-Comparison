@@ -757,21 +757,6 @@ if ($AutoSmallGap) {
     if ($ApprovalReference.Trim().Length -lt 12) {
         throw 'AutoSmallGap requires ApprovalReference (>= 12 chars) summarizing the 3-candidate comparison and selection rationale.'
     }
-    $activityLogPath = Join-Path $resolvedAlignment 'activity.jsonl'
-    $priorAutoJpCount = 0
-    if (Test-Path -LiteralPath $activityLogPath -PathType Leaf) {
-        foreach ($ev in @(Get-JsonlRecords -Path $activityLogPath)) {
-            if ([string]$ev.event -eq 'cn_source_patched' -and
-                [string]$ev.run_id -eq [string]$state.run_id -and
-                ($ev.PSObject.Properties.Name -contains 'patch_origin') -and
-                [string]$ev.patch_origin -eq 'ai_auto_small_gap') {
-                $priorAutoJpCount += [int]$ev.for_jp_count
-            }
-        }
-    }
-    if (($priorAutoJpCount + $patchCount) -gt 15) {
-        throw "AutoSmallGap cumulative book limit (15 JP paragraphs) would be exceeded (existing=$priorAutoJpCount, requested=$patchCount). Stop and request user confirmation."
-    }
 }
 if ($isBulkDraft) {
     for ($i = 0; $i -lt $draftRecords.Count; $i++) {
